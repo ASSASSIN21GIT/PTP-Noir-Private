@@ -601,6 +601,10 @@ td, th { padding: 0; text-align: left; vertical-align: middle; }
 .table--centered th, .table--centered td { text-align: center; }
 .table__background-color--alternative > td { background: var(--panel-head); }
 .table th.sign, .table td.sign { width: 1%; text-align: center; }
+/* Torrent tables: cells share the header's 16px side padding, so time, size and names start under their headings */
+.torrent_table.table--panel-like > tbody > tr > td { padding-left: 16px; padding-right: 16px; }
+/* Snatched, seeders and leechers: centred under their header icons (the cells carry no class, so match the last three) */
+.torrent_table:has(> thead > tr > th.sign:last-child) > tbody > tr > td:nth-last-child(-n+3):not(:only-child) { text-align: center; }
 .table th.sign img, .table th img[src*="time.png"] { opacity: 0.75; }
 th.small { width: 1%; }
 .table > thead img { max-width: none; }
@@ -1092,6 +1096,10 @@ body.lightbox__scroll-lock { position: fixed; inset: 0; overflow: hidden; width:
   cursor: pointer;
 }
 .star-rating--voting-disabled { cursor: default; }
+/* Unlit stars in a faint grey instead of the sprite's navy */
+.star-rating, .star-rating--big { background-image: none !important; }
+.star-rating::before { content: ""; position: absolute; inset: 0; background: url("https://datfunc.github.io/ptp/assets/icons/star-rating.svg") left center / 17px auto repeat-x; filter: grayscale(1) brightness(2.6); opacity: 0.3; pointer-events: none; }
+.star-rating--big::before { background-image: url("https://datfunc.github.io/ptp/assets/icons/star-rating-big.svg"); background-size: 30px auto; }
 .star-rating__current-user, .star-rating__site {
   position: absolute;
   top: 0;
@@ -1783,6 +1791,7 @@ a:not(.ptp-btn):hover { color: var(--accent) !important; }
 #movie-ratings-table .rating { color: var(--text); font-weight: var(--weight-strong); font-size: 15px; }
 #movie-ratings-table :is(.mid, .outof) { color: var(--faint); }
 #movie-ratings-table .outof { margin-right: 6px; }
+#ptp_rating_td > .rating + .rating { margin-left: 5px; }   /* "Average: 78%" and "(1779 votes)" sit apart */
 
 /* ==========================================================================
    11. Wide screens (1280px and up)
@@ -1948,6 +1957,7 @@ a:not(.ptp-btn):hover { color: var(--accent) !important; }
   .lightbox { top: 0; left: 0; width: 100%; height: 100%; }
   .qtip-ptp, .qtip-default { max-width: calc(100vw - 24px) !important; }
   .star-rating--big, .star-rating__current-user--big { width: 220px; height: 22px; background-size: 22px auto; }
+  .star-rating--big::before { background-size: 22px auto; }
   #news .panel__body { padding: 14px; }
   .thin > h2.text--center:not(.page__title) { font-size: 12.5px; }
   .panel__body > .ptp-xscroll:only-child { margin: -12px; width: calc(100% + 24px); }
