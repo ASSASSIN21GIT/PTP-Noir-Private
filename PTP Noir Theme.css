@@ -603,8 +603,16 @@ td, th { padding: 0; text-align: left; vertical-align: middle; }
 .table th.sign, .table td.sign { width: 1%; text-align: center; }
 /* Torrent tables: cells share the header's 16px side padding, so time, size and names start under their headings */
 .torrent_table.table--panel-like > tbody > tr > td { padding-left: 16px; padding-right: 16px; }
-/* Snatched, seeders and leechers: centred under their header icons (the cells carry no class, so match the last three) */
-.torrent_table:has(> thead > tr > th.sign:last-child) > tbody > tr > td:nth-last-child(-n+3):not(:only-child) { text-align: center; }
+/* Time, size, snatched, seeders and leechers: headings and values centred in their columns.
+   The cells carry no classes, so they are matched from the end of the row: size and the three counts are always the last four,
+   and the time column (only on tables that have one) is the fifth from the end. Single-cell rows (edition titles, info rows) are left alone. */
+.torrent_table:has(> thead > tr > th.sign:last-child) > :is(thead, tbody) > tr > :is(th, td):nth-last-child(-n+4):not(:only-child),
+.torrent_table:has(> thead > tr > th.ptp-time:nth-last-child(5), > thead > tr > th:nth-last-child(5) img[src*="time"]) > :is(thead, tbody) > tr > :is(th, td):nth-last-child(5):not(:only-child) { text-align: center; vertical-align: middle; }
+/* The movie page wraps each size in an inline float: left, which would pin it to the left edge */
+.torrent_table:has(> thead > tr > th.sign:last-child) > tbody > tr > td:nth-last-child(-n+4):not(:only-child) > [style*="float"] { float: none !important; }
+/* Header icons (clock and the three counts): blocks of their own size, so they sit dead centre instead of riding the text baseline */
+.torrent_table > thead > tr > th.sign .ptp-badge--head { display: flex; width: fit-content; margin-inline: auto; }
+.torrent_table > thead > tr > th img[src*="time"] { display: block; margin-inline: auto; }
 .table th.sign img, .table th img[src*="time.png"] { opacity: 0.75; }
 th.small { width: 1%; }
 .table > thead img { max-width: none; }
@@ -1137,7 +1145,7 @@ body.lightbox__scroll-lock { position: fixed; inset: 0; overflow: hidden; width:
 #torrents-movie-view .table, .torrent_table { font-size: 13.5px; }
 .torrent_table > thead > tr > th:nth-child(2) { width: 100%; }
 
-.basic-movie-list__details-row > td { padding-top: 12px !important; padding-bottom: 10px !important; border-top: 1px solid var(--border-strong); }
+.basic-movie-list__details-row > td { padding-top: 11px !important; padding-bottom: 11px !important; border-top: 1px solid var(--border-strong); }
 tbody:first-of-type > .basic-movie-list__details-row > td { border-top: 0; }
 .basic-movie-list__details-row > td:first-child {
   width: calc(var(--list-cover) + 24px);
