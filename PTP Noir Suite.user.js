@@ -453,7 +453,7 @@
   // Each part of the suite runs on its own, so one failing never stops the rest. How long each took is kept in `TIMES`
   // (and on window.ptpNoirTimes for reading from the console): that is how a slow part gets found on a real page
   // Which copy is installed. The version stays the same between test copies, so this is how to tell them apart
-  const BUILD = 'Dec 13 · 33';
+  const BUILD = 'Dec 13 · 34';
   try { document.documentElement.dataset.ptpNoirBuild = BUILD; } catch (e) { /* only a label */ }
   const TIMES = {};
   const safe = (fn) => {
@@ -3776,7 +3776,8 @@
   }
 
   // Movie pages: the title with its year, and a line of facts below: the director, runtime, language and IMDb rating, each taken from
-  // the page itself. Anything the page doesn't have is left out, and a title this can't read stays as PTP wrote it
+  // the page itself. Whatever the page is missing is filled in from IMDb once that loads (fillMovieFacts, section 8),
+  // and a title this can't read stays as PTP wrote it
   safe(function noirMovieTitle() {
     if (CONFIG.movieTitle === 'classic' || location.pathname !== '/torrents.php' || !new URLSearchParams(location.search).get('id')) return;
     const head = $('#content .thin > h2.page__title');
@@ -3796,15 +3797,17 @@
     const imdbLink = $('#imdb-title-link');
     const rating = imdbLink?.closest('td')?.nextElementSibling?.querySelector('span.rating')?.textContent.trim();
     const facts = h('span.ptp-mt__facts');
-    const fact = (key, ...value) => facts.append(h('span.ptp-mt__f', {}, key ? h('span.ptp-mt__k', {}, key) : null, ...value));
+    const fact = (key, ...value) => facts.append(h('span.ptp-mt__f', { dataset: { k: cur } }, key ? h('span.ptp-mt__k', {}, key) : null, ...value));
+    let cur = '';
     if (people.length) {
       const who = h('span.ptp-mt__who');
       people.forEach((a, i) => { if (i) who.append(i === people.length - 1 ? ' & ' : ', '); who.append(a); });   // The same links, moved: their pop-ups keep working
-      fact(people.length > 1 ? 'Directors' : 'Director', who);
+      cur = 'who'; fact(people.length > 1 ? 'Directors' : 'Director', who);
     }
-    if (/\d/.test(runtime)) fact('', runtime);
-    if (langs.length) fact('', langs.slice(0, 3).join(', ') + (langs.length > 3 ? ` +${langs.length - 3}` : ''));
+    if (/\d/.test(runtime)) { cur = 'runtime'; fact('', runtime); }
+    if (langs.length) { cur = 'lang'; fact('', langs.slice(0, 3).join(', ') + (langs.length > 3 ? ` +${langs.length - 3}` : '')); }
     if (rating && /\d/.test(rating)) {
+      cur = 'imdb';
       const v = h('span.ptp-mt__imdb', {}, rating);
       fact('IMDb', imdbLink?.getAttribute('href') ? h('a.ptp-mt__imdbl', { href: imdbLink.href, target: '_blank', rel: 'noopener', title: 'Open On IMDb' }, v) : v);
     }
@@ -6734,6 +6737,7 @@
   if (ttId) {
     if (typeof GM_registerMenuCommand === 'function') GM_registerMenuCommand('Refresh IMDb Data For This Movie', () => { GM_deleteValue(cacheKey()); location.reload(); });
     if (cast) loadTmdbCast().then((people) => cast.addPhotos(people, 2)).catch((e) => console.info('[PTP Noir Suite] TMDB:', e.message));
+    fillMovieFacts().catch((e) => console.info('[PTP Noir Suite] IMDb facts:', e.message));
     loadImdb().then(renderImdb).catch((err) => {
       console.warn('[PTP Noir Suite]', err);
       if (!I.parentsGuide) return;
@@ -6774,6 +6778,54 @@
   }
 
   function cacheKey() { return 'imdb4_' + ttId; }
+
+  // The facts line under the movie title (noirMovieTitle) only shows what PTP has. When PTP is missing the director, runtime,
+  // language or IMDb rating (older or thin entries), they come from IMDb instead: one small request, cached like the rest
+  async function fillMovieFacts() {
+    const head = $('#content h2.page__title.ptp-mt');
+    if (!head) return;
+    const have = new Set($$('.ptp-mt__f', head).map((f) => f.dataset.k));
+    if (['who', 'runtime', 'lang', 'imdb'].every((k) => have.has(k))) return;
+    const key = 'imdbfacts1_' + ttId;
+    let t = null;
+    try { const c = JSON.parse(GM_getValue(key, 'null')); if (c && Date.now() - c.at < I.cacheDays * 86400000) t = c.title; } catch (e) {}
+    if (!t) {
+      ({ title: t } = await gql(`query PTPNoirFacts($id: ID!) { title(id: $id) {
+        directors: credits(first: 6, filter: { categories: ["director"] }) { edges { node { name { id nameText { text } } } } }
+        runtime { seconds } spokenLanguages { spokenLanguages { text } } ratingsSummary { aggregateRating voteCount } } }`, { id: ttId }));
+      if (!t) return;
+      GM_setValue(key, JSON.stringify({ at: Date.now(), title: t }));
+    }
+    let facts = $('.ptp-mt__facts', head);
+    if (!facts) { facts = h('span.ptp-mt__facts'); head.append(facts); }
+    const make = (k, label, ...value) => h('span.ptp-mt__f', { dataset: { k, src: 'imdb' } }, label ? h('span.ptp-mt__k', {}, label) : null, ...value);
+    const add = (k, el) => {   // Keep the order: director, runtime, language, IMDb
+      const order = ['who', 'runtime', 'lang', 'imdb'];
+      const next = $$('.ptp-mt__f', facts).find((f) => order.indexOf(f.dataset.k) > order.indexOf(k));
+      facts.insertBefore(el, next || null);
+    };
+    const people = (t.directors?.edges || []).map((e) => e.node?.name).filter((n) => n?.nameText?.text);
+    if (!have.has('who') && people.length) {
+      const who = h('span.ptp-mt__who');
+      people.forEach((n, i) => {
+        if (i) who.append(i === people.length - 1 ? ' & ' : ', ');
+        who.append(h('a', { href: `https://www.imdb.com/name/${n.id}/`, target: '_blank', rel: 'noopener', title: 'Open On IMDb' }, n.nameText.text));
+      });
+      add('who', make('who', people.length > 1 ? 'Directors' : 'Director', who));
+    }
+    const sec = t.runtime?.seconds;
+    if (!have.has('runtime') && sec > 0) {
+      const mins = Math.round(sec / 60), hh = Math.floor(mins / 60), mm = mins % 60;
+      add('runtime', make('runtime', '', hh ? `${hh}h ${mm}m` : `${mm}m`));
+    }
+    const langs = (t.spokenLanguages?.spokenLanguages || []).map((l) => l.text).filter(Boolean);
+    if (!have.has('lang') && langs.length) add('lang', make('lang', '', langs.slice(0, 3).join(', ') + (langs.length > 3 ? ` +${langs.length - 3}` : '')));
+    const score = t.ratingsSummary?.aggregateRating;
+    if (!have.has('imdb') && score) {
+      add('imdb', make('imdb', 'IMDb', h('a.ptp-mt__imdbl', { href: `https://www.imdb.com/title/${ttId}/`, target: '_blank', rel: 'noopener', title: 'Open On IMDb' },
+        h('span.ptp-mt__imdb', {}, score.toFixed(1)))));
+    }
+  }
 
   function gql(query, variables) {
     return new Promise((resolve, reject) => GM_xmlhttpRequest({
