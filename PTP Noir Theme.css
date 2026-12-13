@@ -22,17 +22,20 @@
   --noir-theme-version: "1.0";
 
   /* — Colours — */
-  --bg: #0a0a0a;              /* Page background */
-  --surface: #0d0d0d;         /* Header bar, footer */
-  --panel: #111111;           /* Cards, tables, posts */
-  --panel-head: #111111;      /* Card and table headers */
-  --raised: #181818;          /* Chips, secondary buttons */
-  --hover: #1b1b1b;           /* Hover for rows and chips */
-  --field: #0c0c0c;           /* Inputs */
+  /* Background level "Black". Customize Noir → Appearance → Background swaps these for Charcoal, Noir or Pure Black */
+  --bg: #050505;              /* Page background */
+  --surface: #080808;         /* Header bar, footer */
+  --panel: #0c0c0c;           /* Cards, tables, posts */
+  --panel-head: #0c0c0c;      /* Card and table headers */
+  --raised: #131313;          /* Chips, secondary buttons */
+  --hover: #161616;           /* Hover for rows and chips */
+  --field: #070707;           /* Inputs */
+  --glow-1: #181818;          /* The soft light at the top of the page */
+  --glow-2: #0e0e0e;
   --border: #222222;          /* Hairlines */
   --border-strong: #333333;   /* Input and button outlines, separators */
   --check-line: #6e6d68;      /* Checkbox and radio outline, bright enough to see when off */
-  --check-fill: #161616;      /* Checkbox and radio inside */
+  --check-fill: #111111;      /* Checkbox and radio inside */
   --hairline: rgba(255, 255, 255, 0.075);   /* Outlines of panels, tables, posts */
   --overlay: rgba(0, 0, 0, 0.34);           /* Panels, tables, posts and cards sit on the page as dark see-through layers */
   --overlay-head: rgba(255, 255, 255, 0.018);
@@ -136,7 +139,7 @@ body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;          /* Short pages: the backdrop still fills the window */
-  background: radial-gradient(ellipse 150% 1400px at 50% -320px, #1d1d1d 0%, #131313 38%, var(--bg) 78%) no-repeat, var(--bg);
+  background: radial-gradient(ellipse 150% 1400px at 50% -320px, var(--glow-1) 0%, var(--glow-2) 38%, var(--bg) 78%) no-repeat, var(--bg);
   color: var(--text);
   font-family: var(--font);
   font-size: var(--fs);
