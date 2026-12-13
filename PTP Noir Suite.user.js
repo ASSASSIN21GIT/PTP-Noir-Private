@@ -319,7 +319,8 @@
       html table.basic-movie-list > tbody > tr.basic-movie-list__details-row > td[rowspan] { background: #121212 !important; }
       html table.basic-movie-list > tbody + tbody > tr.basic-movie-list__details-row > td { border-top: 3px solid color-mix(in srgb, var(--accent, #c8a96a) 38%, transparent) !important; }
       html table.basic-movie-list > tbody > tr.basic-movie-list__torrent-row > td.basic-movie-list__torrent-edition { background: transparent !important; }
-      html table.basic-movie-list > tbody > tr:last-child > td { padding-bottom: 12px !important; }`);
+      html table.basic-movie-list > tbody > tr:last-child:not(.basic-movie-list__details-row) > td { padding-top: 9.5px !important; padding-bottom: 9.5px !important; }
+      html.noir-compact table.basic-movie-list > tbody > tr:last-child:not(.basic-movie-list__details-row) > td { padding-top: 8px !important; padding-bottom: 8px !important; }`);
     if (L.tagStyle === 'plain') out.push('html .ptp-tag, html .ptp-tag__src { color: inherit !important; }');
     if (L.tagStyle === 'pills') out.push(`html .ptp-tag { display: inline-block; margin: 1px 3px 1px 0; padding: 0 5px; border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
         border-radius: 4px; line-height: 1.45; font-size: .94em; }
@@ -450,7 +451,7 @@
   // Each part of the suite runs on its own, so one failing never stops the rest. How long each took is kept in `TIMES`
   // (and on window.ptpNoirTimes for reading from the console): that is how a slow part gets found on a real page
   // Which copy is installed. The version stays the same between test copies, so this is how to tell them apart
-  const BUILD = 'Dec 4 · 28';
+  const BUILD = 'Dec 13 · 31';
   try { document.documentElement.dataset.ptpNoirBuild = BUILD; } catch (e) { /* only a label */ }
   const TIMES = {};
   const safe = (fn) => {
@@ -1712,13 +1713,19 @@
       const MIN_SEARCH = { scope: 340, strip: 420, unified: 600, classic: 700 };
       const fitHeader = () => {
         const root = document.documentElement, menu = $('.main-menu', hdr), list = $('.main-menu__list', hdr), stats = $('#userinfo_stats', hdr);
-        root.classList.remove('ptp-hdr-menu-row', 'ptp-hdr-search-row');
+        root.classList.remove('ptp-hdr-menu-row', 'ptp-hdr-search-row', 'ptp-hdr-tight');
         if (innerWidth < 1280) return;
         if (menu && list && stats) {
-          const room = stats.getBoundingClientRect().left - menu.getBoundingClientRect().left - 16;
-          const items = [...list.children].filter((li) => li.offsetWidth);
-          const need = items.length ? items.at(-1).getBoundingClientRect().right - items[0].getBoundingClientRect().left : 0;
-          if (need > room) root.classList.add('ptp-hdr-menu-row');
+          const fits = () => {
+            const room = stats.getBoundingClientRect().left - menu.getBoundingClientRect().left - 16;
+            const items = [...list.children].filter((li) => li.offsetWidth);
+            return !items.length || items.at(-1).getBoundingClientRect().right - items[0].getBoundingClientRect().left <= room;
+          };
+          // Keep the logo, menu and stats on one line: first tighten the menu, and only give it a row of its own if that is still not enough
+          if (!fits()) {
+            root.classList.add('ptp-hdr-tight');
+            if (!fits()) { root.classList.remove('ptp-hdr-tight'); root.classList.add('ptp-hdr-menu-row'); }
+          }
         }
         if (mid.getBoundingClientRect().width < (MIN_SEARCH[mode] || 340)) root.classList.add('ptp-hdr-search-row');
       };
@@ -1732,6 +1739,8 @@
           column-gap: 20px; min-height: 42px; padding: 6px 0; }
         html.ptp-hdr #header::before { grid-row: 2; }
         @media (min-width: 1280px) { html.ptp-hdr #header { grid-template-areas: "logo menu menu stats" "ubar ubar ubar ubar" !important; } }
+        html.ptp-hdr.ptp-hdr-tight #header .main-menu__list { gap: 1px !important; }
+        html.ptp-hdr.ptp-hdr-tight #header .main-menu__link { padding-left: 8px !important; padding-right: 8px !important; gap: 6px !important; }
         html.ptp-hdr.ptp-hdr-menu-row #header { grid-template-areas: "logo . stats" "menu menu menu" "ubar ubar ubar" !important; }
         html.ptp-hdr.ptp-hdr-menu-row #header::before { grid-row: 3; }
         html.ptp-hdr.ptp-hdr-search-row #header > #ptp-ubar { display: flex !important; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; padding: 6px 0 10px; }
@@ -5381,7 +5390,19 @@
   // Movie cards in the cover grid: Noir's own hover in one of four styles (Customize Noir → Search → Movie Card Hover)
   safe(function movieCardHover() {
     const style = CONFIG.cardHover;
-    if (!style || style === 'ptp' || !$('.cover-movie-list')) return;
+    if (!style || style === 'ptp') return;
+    // Browse can switch to Cover view without a reload: set up each new grid as it appears
+    if (!movieCardHover.watching && $('#browse_settings')) {
+      movieCardHover.watching = true;
+      let queued = false;
+      new MutationObserver(() => {
+        if (queued) return; queued = true;
+        requestAnimationFrame(() => { queued = false; const l = $('.cover-movie-list'); if (l && !l.dataset.ptpMh) safe(movieCardHover); });
+      }).observe($('#content') || document.body, { childList: true, subtree: true });
+    }
+    const grid = $('.cover-movie-list');
+    if (!grid || grid.dataset.ptpMh) return;
+    grid.dataset.ptpMh = '1';
     const data = () => (unsafeWindow.PageData?.Movies || []);
     const movieOf = (card) => {
       const id = $('a.cover-movie-list__movie__cover-link', card)?.getAttribute('href')?.match(/id=(\d+)/)?.[1];
