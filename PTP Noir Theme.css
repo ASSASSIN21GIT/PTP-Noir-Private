@@ -20,6 +20,7 @@
 :root {
   /* — Version — the suite reads this to tell you what changed after an update. Raise it with every update to the theme — */
   --noir-theme-version: "1.0";
+  --noir-theme-stamp: "2026-12-15 43";   /* Changes with every edit. The suite compares it with the published file and swaps in the newer theme when the browser cache is behind */
 
   /* — Colours — */
   /* Background level "Black". Customize Noir → Appearance → Background swaps these for Charcoal, Noir or Pure Black */
@@ -1152,6 +1153,7 @@ body.lightbox__scroll-lock { position: fixed; inset: 0; overflow: hidden; width:
 .poll__title { display: block; margin-bottom: 10px; font-weight: 600; color: var(--text); }
 .poll__list { margin: 0; padding: 0; list-style: none; }
 .poll__option { display: flex; align-items: center; margin: 4px 0; font-size: 13px; }
+.poll__option > br { display: none; }
 .poll__option label { margin: 0; }
 .poll__option--blank { margin-top: 10px; color: var(--muted); }
 #polls input[type="submit"] { margin-top: 10px; }
@@ -1166,15 +1168,6 @@ body.lightbox__scroll-lock { position: fixed; inset: 0; overflow: hidden; width:
 #torrents-movie-view .table, .torrent_table { font-size: 13.5px; }
 .torrent_table > thead > tr > th:nth-child(2) { width: 100%; }
 
-.basic-movie-list__details-row > td { padding-top: 11px !important; padding-bottom: 11px !important; border-top: 1px solid var(--border-strong); }
-tbody:first-of-type > .basic-movie-list__details-row > td { border-top: 0; }
-.basic-movie-list__details-row > td:first-child {
-  width: calc(var(--list-cover) + 24px);
-  padding: 12px !important;
-  vertical-align: top;
-  border-bottom: 0 !important;
-  background: none !important;
-}
 .basic-movie-list__movie__cover-link { position: relative; display: block; width: var(--list-cover); }
 .basic-movie-list__movie__cover {
   display: block;
@@ -1192,17 +1185,28 @@ tbody:first-of-type > .basic-movie-list__details-row > td { border-top: 0; }
 .basic-movie-list__movie__director-list { color: var(--faint); font-size: 13px; }
 .basic-movie-list__movie__director-list a { color: var(--muted); }
 .basic-movie-list__movie__new, .cover-movie-list__movie__new, .huge-movie-list__movie__new, .release-name-movie-list__movie__new {
-  display: inline-block;
-  margin-left: 4px;
-  padding: 1px 7px;
-  border-radius: var(--radius);
-  background: var(--accent-soft);
-  color: var(--link) !important;
-  font-size: 10.5px;
-  font-weight: 600;
-  vertical-align: 2px;
-  font-family: var(--font);
+  /* "New": a small solid brass pill. PTP's "(New)" text is swapped for the label below */
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 5px;
+  background: var(--accent);
+  color: var(--accent-text) !important;
+  font-size: 0 !important;
+  vertical-align: 3px;
+  text-decoration: none !important;
+  transition: background-color .2s, color .2s, box-shadow .2s;
 }
+:is(.basic-movie-list__movie__new, .cover-movie-list__movie__new, .huge-movie-list__movie__new, .release-name-movie-list__movie__new)::before {
+  content: "New"; font: 700 10px/1 var(--font); letter-spacing: .12em; text-transform: uppercase;
+}
+/* Clicking the mark removes it, so hovering says so */
+a:is(.basic-movie-list__movie__new, .cover-movie-list__movie__new, .huge-movie-list__movie__new, .release-name-movie-list__movie__new):hover {
+  background: transparent; color: var(--muted) !important; box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+a:is(.basic-movie-list__movie__new, .cover-movie-list__movie__new, .huge-movie-list__movie__new, .release-name-movie-list__movie__new):hover::before { content: "Dismiss"; }
 .basic-movie-list__movie__bookmark { float: right; font-size: 12px; }
 .basic-movie-list__movie__bookmark a { color: var(--faint); }
 .basic-movie-list__movie__bookmark a:hover { color: var(--amber); }
@@ -1210,13 +1214,18 @@ tbody:first-of-type > .basic-movie-list__details-row > td { border-top: 0; }
 .basic-movie-list__movie__rating-container {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 5px;
   height: 22px;
-  padding: 0 7px;
+  padding: 2px 8px 0;               /* The 2px on top centres the text by eye (measured) */
   border-radius: var(--radius);
-  background: var(--raised);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
   font-size: 12px;
+  text-decoration: none !important;
+  transition: box-shadow .2s;
 }
+a.basic-movie-list__movie__rating-container:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
+.ptp-rt--miss .basic-movie-list__movie__rating__rating { color: var(--faint); font-weight: 500; }   /* "–": no score yet */
 .basic-movie-list__movie__rating__title, .basic-movie-list__movie__rating__title a { color: var(--muted); font-weight: 500; }
 .basic-movie-list__movie__rating__rating { color: var(--text); font-weight: 600; }
 .basic-movie-list__movie__tags { color: var(--faint); font-size: 12.5px; }
@@ -1225,22 +1234,90 @@ tbody:first-of-type > .basic-movie-list__details-row > td { border-top: 0; }
 .basic-movie-list__details-row > td.nobr, .basic-movie-list__details-row > td:nth-child(n+3) { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .basic-movie-list__number { color: var(--faint); }
 
-/* Edition sub-header ("Feature Film – High Definition") */
-.basic-movie-list__torrent-edition {
-  padding: 7px 12px !important;
-  background: rgba(255, 255, 255, 0.02) !important;
-  color: var(--muted);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.basic-movie-list__torrent-edition__main { color: var(--text); }
-.basic-movie-list__torrent-edition__sub { color: var(--muted); }
-
 /* Torrent rows */
 .basic-movie-list__torrent-row > td, .group_torrent > td { padding-top: 7px !important; padding-bottom: 7px !important; font-size: 13px; }
 .basic-movie-list__torrent-row > td:not(:first-child), .group_torrent > td:not(:first-child) { color: var(--muted); white-space: nowrap; }
+
+/* ---- The list as one framed panel ------------------------------------------
+   One 16px rhythm: poster, title and the last torrent row all sit 16px from
+   their lines. Lines get stronger by level: between torrent rows, under each
+   title, then 2px brass between movies and under the column labels. Thin
+   full-height lines split the columns; the Noir Suite's customizer can swap them */
+table.basic-movie-list {
+  --bl-row: #242424;                                                  /* Between torrent rows */
+  --bl-title: #303030;                                                /* Under each movie's title */
+  --bl-movie: color-mix(in srgb, var(--accent) 50%, transparent);     /* Between movies, under the labels */
+  --bl-col: #262626;                                                  /* Between columns */
+  --bl-time: 140px; --bl-size: 150px; --bl-num: 110px;                /* Column widths */
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 10px;
+  border-collapse: separate !important;
+  border-spacing: 0;
+  overflow: hidden;
+  /* Column lines, drawn once on the table so they run unbroken through every row, edition headings included.
+     Each sits at a column's left edge, counted from the right */
+  background:
+    linear-gradient(var(--bl-col), var(--bl-col)) right calc(var(--bl-num) - 1px) top / 1px 100% no-repeat,
+    linear-gradient(var(--bl-col), var(--bl-col)) right calc(var(--bl-num) * 2 - 1px) top / 1px 100% no-repeat,
+    linear-gradient(var(--bl-col), var(--bl-col)) right calc(var(--bl-num) * 3 - 1px) top / 1px 100% no-repeat,
+    linear-gradient(var(--bl-col), var(--bl-col)) right calc(var(--bl-num) * 3 + var(--bl-size) - 1px) top / 1px 100% no-repeat,
+    linear-gradient(var(--bl-col), var(--bl-col)) right calc(var(--bl-num) * 3 + var(--bl-size) + var(--bl-time) - 1px) top / 1px 100% no-repeat,
+    var(--panel) !important;
+}
+table.basic-movie-list > * > tr > :is(th, td) { border: 0 !important; background: transparent !important; }
+
+/* Column labels, inside the frame. Icons become words, so every label reads the same way */
+table.basic-movie-list > thead > tr > th {
+  padding: 16px 10px 15px !important;
+  border-bottom: 2px solid var(--bl-movie) !important;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+table.basic-movie-list > thead > tr > th:first-child { width: calc(var(--list-cover) + 32px); padding: 0 !important; }
+table.basic-movie-list > thead > tr > th:nth-child(2) { width: auto !important; padding-left: 0 !important; text-align: left; }   /* Takes what the fixed columns leave */
+table.basic-movie-list > thead > tr > th:nth-child(3) { width: var(--bl-time); }
+table.basic-movie-list > thead > tr > th:nth-child(4) { width: var(--bl-size); }
+table.basic-movie-list > thead > tr > th:nth-child(n+5) { width: var(--bl-num); }
+table.basic-movie-list > thead > tr > th:nth-child(n+3) > a { color: var(--muted) !important; }
+table.basic-movie-list > thead > tr > th:nth-child(n+3) > a :is(img, svg, .ptp-badge) { display: none !important; }
+table.basic-movie-list > thead > tr > th:nth-child(3) > a::after { content: "Time"; }
+table.basic-movie-list > thead > tr > th:nth-child(5) > a::after { content: "Snatches"; }
+table.basic-movie-list > thead > tr > th:nth-child(6) > a::after { content: "Seeders"; }
+table.basic-movie-list > thead > tr > th:nth-child(7) > a::after { content: "Leechers"; }
+
+/* Each movie: poster, title, ratings */
+table.basic-movie-list > tbody > tr.basic-movie-list__details-row > td[rowspan] { width: calc(var(--list-cover) + 32px); padding: 16px !important; vertical-align: top; }
+table.basic-movie-list > tbody > tr.basic-movie-list__details-row > td[rowspan] + td { padding: 12px 16px 16px 0 !important;   /* 12px puts the title's capitals level with the poster's top */
+  vertical-align: top; border-bottom: 1px solid var(--bl-title) !important; }
+table.basic-movie-list > tbody > tr.basic-movie-list__details-row > td:nth-child(n+3) { padding: 16px 10px !important; vertical-align: middle; border-bottom: 1px solid var(--bl-title) !important; }
+table.basic-movie-list > tbody + tbody > tr.basic-movie-list__details-row > td { border-top: 2px solid var(--bl-movie) !important; }
+table.basic-movie-list .basic-movie-list__movie__title-row { line-height: 24px; }
+table.basic-movie-list .basic-movie-list__movie__title { font-size: 17px; }
+table.basic-movie-list .basic-movie-list__movie__bookmark { line-height: 24px; }
+table.basic-movie-list .basic-movie-list__movie__ratings-and-tags { margin-top: 8px; }
+
+/* Edition headings: a plain label, "Feature Film · High Definition" */
+table.basic-movie-list > tbody > tr.basic-movie-list__torrent-row > td.basic-movie-list__torrent-edition {
+  padding: 9px 0 3px !important;     /* 16px from the row above to the label, 10px from the label to its rows */
+  font-size: 0;
+  line-height: 1;
+}
+table.basic-movie-list > tbody > tr.basic-movie-list__details-row + tr.basic-movie-list__torrent-row > td.basic-movie-list__torrent-edition { padding-top: 17px !important; }
+table.basic-movie-list td.basic-movie-list__torrent-edition > span { font: 600 11.5px/1 var(--font); letter-spacing: 0.11em; text-transform: uppercase; }
+.basic-movie-list__torrent-edition__main { color: var(--text); }
+.basic-movie-list__torrent-edition__sub { color: var(--muted); }
+table.basic-movie-list .basic-movie-list__torrent-edition__sub::before { content: "·"; margin: 0 0.5em; color: var(--faint); }
+
+/* Torrent rows: names start under the title; numbers sit centred in fixed columns */
+table.basic-movie-list > tbody > tr.basic-movie-list__torrent-row > td { padding: 7px 10px !important; vertical-align: middle; }
+table.basic-movie-list > tbody > tr.basic-movie-list__torrent-row > td:first-child:not(.basic-movie-list__torrent-edition) { padding: 7px 16px 7px 0 !important; }
+table.basic-movie-list > tbody > tr.basic-movie-list__torrent-row:not(:has(> .basic-movie-list__torrent-edition)) + tr.basic-movie-list__torrent-row:not(:has(> .basic-movie-list__torrent-edition)) > td { border-top: 1px solid var(--bl-row) !important; }
+table.basic-movie-list > tbody > tr.basic-movie-list__torrent-row:last-child > td:nth-child(n):nth-child(n) { padding-bottom: 16px !important; }
+table.basic-movie-list > tbody > tr > td:nth-last-child(-n+5):not(:first-child) { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
+table.basic-movie-list > tbody > tr > td:nth-last-child(2):not(:first-child, .no-seeders) { color: var(--text); }
+
+
 .basic-movie-list__torrent__action { margin-right: 8px; color: var(--faint); font-size: 11px; font-weight: 600; white-space: nowrap; }
 .basic-movie-list__torrent__action a { color: var(--muted); }
 .basic-movie-list__torrent__action a:hover { color: var(--accent); }
@@ -1463,6 +1540,18 @@ body#torrents .thin > .page__title { font-size: 26px; }
 .box_tags .list > li > div { margin-left: auto; display: inline-grid; grid-auto-flow: column; grid-template-columns: auto minmax(2.6ch, auto) auto;
   align-items: center; justify-items: center; column-gap: 6px; color: var(--faint); white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; }
 .box_tags .list > li > div > a { margin: 0 !important; }
+/* Similar Movies: the title (and year) wrap on the left, the votes sit against the right edge, centred on the row */
+#similar_movies_list > li { position: relative; display: block; min-height: 0; padding: 6px 96px 6px 0 !important; line-height: 20px; }
+#similar_movies_list > li > br { display: none; }
+#similar_movies_list > li > div { position: absolute; top: 50%; right: 0; float: none !important; margin: 0; transform: translateY(-50%);
+  display: inline-grid; grid-auto-flow: column; grid-template-columns: auto minmax(2.6ch, auto) auto; align-items: center; justify-items: center; column-gap: 6px;
+  color: var(--faint); white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; }
+#similar_movies_list > li > div > a { margin: 0 !important; }
+/* Other sidebar lists with "- +" votes floated right (Similar Artists on artist pages): name on the left, votes against the right edge */
+.sidebar ul.list--unstyled > li:has(> div[style*="float"] > a + a):not(#similar_movies_list > li, .box_tags li) { position: relative; display: block; min-height: 0; padding: 6px 72px 6px 0 !important; line-height: 20px; }
+.sidebar ul.list--unstyled > li:has(> div[style*="float"] > a + a):not(#similar_movies_list > li, .box_tags li) > br { display: none; }
+.sidebar ul.list--unstyled > li:has(> div[style*="float"] > a + a):not(#similar_movies_list > li, .box_tags li) [style*="float:left"] { float: none !important; display: inline !important; }
+.sidebar ul.list--unstyled > li:has(> div[style*="float"] > a + a):not(#similar_movies_list > li, .box_tags li) > div[style*="float"] { position: absolute; top: 50%; right: 0; float: none !important; transform: translateY(-50%); display: inline-flex !important; gap: 4px; }
 #detailsCollections .list > li { padding: 2px 0; }
 .movie-page__torrent-reports-title { font-weight: 600; color: var(--red); }
 .movie-page__torrent-report-container { margin-top: 8px; padding: 10px; border-radius: var(--radius); background: color-mix(in srgb, var(--red) 8%, transparent); }
