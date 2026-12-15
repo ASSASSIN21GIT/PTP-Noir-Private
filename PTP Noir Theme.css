@@ -20,7 +20,7 @@
 :root {
   /* — Version — the suite reads this to tell you what changed after an update. Raise it with every update to the theme — */
   --noir-theme-version: "1.0";
-  --noir-theme-stamp: "2026-12-15 43";   /* Changes with every edit. The suite compares it with the published file and swaps in the newer theme when the browser cache is behind */
+  --noir-theme-stamp: "2026-12-15 47";   /* Changes with every edit. The suite compares it with the published file and swaps in the newer theme when the browser cache is behind */
 
   /* — Colours — */
   /* Background level "Black". Customize Noir → Appearance → Background swaps these for Charcoal, Noir or Pure Black */
@@ -1809,8 +1809,46 @@ code { padding: 1px 5px; border-radius: var(--radius); background: var(--field);
 pre code { padding: 0; background: none; }
 
 /* Spoilers & hidden blocks */
-span.spoiler { background: var(--raised); color: transparent; border-radius: var(--radius); transition: color var(--ease); }
-span.spoiler:hover, .spoiler-show { color: inherit; background: transparent; }
+/* Inline spoilers: a soft blurred block, so it's clear something is hidden there. Hovering clears it, as on PTP */
+:is(span, a).spoiler:not(.spoiler-show) {
+  padding: 0 3px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 8%, transparent) !important;
+  color: var(--text) !important;
+  text-decoration: none !important;
+  filter: blur(4.5px);
+  cursor: help;
+  transition: filter var(--ease), background-color var(--ease);
+}
+:is(span, a).spoiler:not(.spoiler-show) :is(a, img) { color: inherit !important; visibility: visible !important; }
+:is(span, a).spoiler:hover, .spoiler-show { filter: none; background: transparent !important; color: inherit !important; }
+a.spoiler:hover { color: var(--link) !important; }
+/* Hidden blocks: PTP's "Show" link becomes a small button with an eye, so it reads as a spoiler */
+a[onclick*="BBCode.spoiler"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 1px 9px 0;
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  color: var(--muted) !important;
+  font-size: 12.5px;
+  line-height: 1;
+  text-decoration: none !important;
+  vertical-align: middle;
+  transition: color var(--ease), box-shadow var(--ease);
+}
+a[onclick*="BBCode.spoiler"]::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49'/%3E%3Cpath d='M14.084 14.158a3 3 0 0 1-4.242-4.242'/%3E%3Cpath d='M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143'/%3E%3Cpath d='m2 2 20 20'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49'/%3E%3Cpath d='M14.084 14.158a3 3 0 0 1-4.242-4.242'/%3E%3Cpath d='M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143'/%3E%3Cpath d='m2 2 20 20'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+a[onclick*="BBCode.spoiler"]:hover { color: var(--accent) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
 blockquote.spoiler {
   max-height: 520px;
   overflow: auto;
@@ -1823,10 +1861,7 @@ blockquote.spoiler {
   white-space: pre;
 }
 blockquote.spoiler br { display: none; }   /* the text already has line breaks */
-span.spoiler a { color: transparent; }
-span.spoiler img { visibility: hidden; }
 span.spoiler-show a { color: var(--link); }
-span.spoiler-show img { visibility: visible; }
 
 /* YouTube embeds */
 .light-youtube-embed { position: relative; display: inline-block; max-width: 100%; border-radius: var(--radius); overflow: hidden; }
