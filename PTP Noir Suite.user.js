@@ -535,7 +535,7 @@
   // Each part of the suite runs on its own, so one failing never stops the rest. How long each took is kept in `TIMES`
   // (and on window.ptpNoirTimes for reading from the console): that is how a slow part gets found on a real page
   // Which copy is installed. The version stays the same between test copies, so this is how to tell them apart
-  const BUILD = 'Dec 15 · 46';
+  const BUILD = 'Dec 15 · 47';
   try { document.documentElement.dataset.ptpNoirBuild = BUILD; } catch (e) { /* only a label */ }
   const TIMES = {};
   const safe = (fn) => {
@@ -1181,6 +1181,8 @@
     .ptp-desc > :not(.ptp-rel, .ptp-facts, .ptp-specs-t, .ptp-specs) + :not(.ptp-specs) { margin-top: 16px; }
     .ptp-desc > .ptp-specs-t + :not(.ptp-specs), .ptp-desc > .ptp-specs + * { margin-top: 18px; }
     .ptp-desc > :last-child { margin-bottom: 18px; }
+    .ptp-desc > .ptp-desc-mark { display: none !important; }
+    .ptp-desc > .ptp-desc-mark + * { margin-top: 0 !important; }
     .ptp-desc strong, .ptp-desc b { color: ${C.text}; }
     .ptp-desc a:not(.ptp-link, .ptp-lb__b, .ptp-dbtn) { color: ${C.accent}; }
     .ptp-rel__sp { flex: 1; }
@@ -1918,7 +1920,7 @@
 
   // Split the description into lines (what sits between <br>s) and blocks
   const D_INLINE = /^(A|STRONG|B|EM|I|U|S|SPAN|CODE|FONT|SMALL|SUB|SUP|BIG|MARK|BUTTON|IMG)$/;
-  const D_OURS = '.ptp-rel, .ptp-facts, .ptp-specs-t, .ptp-specs, .ptp-kvt, .ptp-links, .ptp-shots-w';
+  const D_OURS = '.ptp-rel, .ptp-facts, .ptp-specs-t, .ptp-specs, .ptp-kvt, .ptp-links, .ptp-shots-w, .ptp-desc-mark';
   function descLines(root) {
     const lines = []; let cur = [];
     for (const n of [...root.childNodes]) {
@@ -2063,9 +2065,13 @@
     flush();
   }
 
+  // PTP fills a description only when its torrent is opened, into a box that starts empty (or with a loading note), and can
+  // fill it again later. So a description counts as done only while our marker is inside it: new content replaces the marker,
+  // and the description is tidied again. Boxes with nothing real in them yet are left alone
   function tidyDescription(root) {
-    if (root.dataset.ptpDesc || !root.childNodes.length) return;
-    root.dataset.ptpDesc = '1';
+    if (root.querySelector(':scope > .ptp-desc-mark')) return;
+    if (!root.querySelector('img, table, a, strong, b, br, blockquote') && root.textContent.trim().length < 40) return;
+    root.prepend(h('span.ptp-desc-mark', { hidden: true }));
     root.classList.add('ptp-desc');
     root.closest('.movie-page__torrent__panel')?.classList.add('ptp-desc-panel');
     for (const fn of [tidyMediaInfo, tidySpoilers, tidyLabelLines, tidyLinkRows, tidyShots, tidyTextWidth]) {
@@ -2088,7 +2094,7 @@
 
   if (path === '/torrents.php') {
     const scanDesc = () => {
-      $$('.bbcode-table-guard > div:not([data-ptp-desc])').forEach((d) => { if (d.closest('.torrent_info_row, #torrent_details, .movie-page__torrent__panel')) tidyDescription(d); });
+      $$('.bbcode-table-guard > div').forEach((d) => { if (d.closest('.torrent_info_row, #torrent_details, .movie-page__torrent__panel')) tidyDescription(d); });
       $$('#subtitle_manager:not([data-ptp-subbar]), [id^="subtitle_manager"]:not([data-ptp-subbar])').forEach(tidySubBar);
     };
     scanDesc();
