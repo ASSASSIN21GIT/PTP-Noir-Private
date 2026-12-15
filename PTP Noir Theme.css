@@ -20,7 +20,7 @@
 :root {
   /* — Version — the suite reads this to tell you what changed after an update */
   --noir-theme-version: "1.0";
-  --noir-theme-stamp: "2026-12-15 51";   /* Changes with every edit */
+  --noir-theme-stamp: "2026-12-15 52";   /* Changes with every edit */
 
   /* — Colours — */
   /* Background level "Black" */
@@ -31,8 +31,6 @@
   --raised: #131313;          /* Chips, secondary buttons */
   --hover: #161616;           /* Hover for rows and chips */
   --field: #070707;           /* Inputs */
-  --glow-1: #181818;          /* The soft light at the top of the page */
-  --glow-2: #0e0e0e;
   --border: #222222;          /* Hairlines */
   --border-strong: #333333;   /* Input and button outlines, separators */
   --check-line: #6e6d68;      /* Checkbox and radio outline, bright enough to see when off */
@@ -81,7 +79,6 @@
 
   /* — Logo — */
   --logo-text: "PassThePopcorn";
-  --logo-gradient: linear-gradient(90deg, var(--accent) 0%, #e6d3a6 42%, var(--text) 58%, var(--text) 100%);   /* Swept across on hover */
 
   --shadow: none;
   --ease: 240ms ease;   /* Relaxed: the pace of every hover and colour change */
@@ -140,7 +137,7 @@ body {
   margin: 0;
   min-height: 100vh;
   min-height: 100dvh;          /* Short pages: the backdrop still fills the window */
-  background: radial-gradient(ellipse 150% 1400px at 50% -320px, var(--glow-1) 0%, var(--glow-2) 38%, var(--bg) 78%) no-repeat, var(--bg);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font);
   font-size: var(--fs);
@@ -260,7 +257,7 @@ html.busy-cursor, html.busy-cursor * { cursor: wait !important; }
 /* Logo */
 .site-logo { grid-area: logo; margin: 0; padding: 14px 0; }
 .site-logo__link { display: block; line-height: 1; }
-/* A brass light sweeps across the letters on hover; nothing moves */
+/* The letters turn brass on hover; nothing moves */
 .site-logo__link::after {
   content: var(--logo-text);
   display: block;
@@ -270,14 +267,10 @@ html.busy-cursor, html.busy-cursor * { cursor: wait !important; }
   letter-spacing: 0.2em;
   text-transform: uppercase;
   white-space: nowrap;
-  background: var(--logo-gradient) 100% 0 / 260% 100% no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  transition: background-position 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  color: var(--text);
+  transition: color 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-.site-logo__link:is(:hover, :focus-visible)::after { background-position: 0 0; }
+.site-logo__link:is(:hover, :focus-visible)::after { color: var(--accent); }
 
 /* Main menu */
 .main-menu { grid-area: menu; }
