@@ -521,7 +521,7 @@
   }
 
   // Each part of the suite runs on its own, so one failing never stops the rest
-  const BUILD = 'Dec 15 · 50';
+  const BUILD = 'Dec 15 · 51';
   try { document.documentElement.dataset.ptpNoirBuild = BUILD; } catch (e) { /* only a label */ }
   const TIMES = {};
   const safe = (fn) => {
@@ -1248,8 +1248,8 @@
     .ptp-shots__t em { margin-left: 8px; font-style: normal; letter-spacing: .02em; color: ${C.faint}; }
     .ptp-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px; align-items: start; }
     .ptp-shots img.bbcode__image, .ptp-shots > a > img.bbcode__image { display: block; width: 100% !important; max-width: 100% !important; height: auto !important; margin: 0 auto !important;
-      border-radius: 0 !important; filter: none !important; object-fit: fill; outline: 1px solid color-mix(in srgb, var(--accent, #c8a96a) 65%, transparent); outline-offset: 2px;
-      cursor: zoom-in; transition: outline-color .2s, outline-offset .2s; }
+      border-radius: 0 !important; filter: none !important; object-fit: fill; outline: 1px solid color-mix(in srgb, var(--accent, #c8a96a) 65%, transparent); outline-offset: 0;
+      cursor: zoom-in; transition: outline-color .2s; }
     .ptp-shots img.bbcode__image.is-ld { width: auto !important; max-height: min(640px, 70vh) !important; }
     .ptp-shots img.bbcode__image:hover { outline-color: ${C.accent}; }
     .ptp-desc img.bbcode__image { cursor: zoom-in; }
@@ -1278,7 +1278,7 @@
     .ptp-lb__b:hover { color: ${C.accent} !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, #c8a96a) 50%, transparent) !important; }
     .ptp-lb__b--sq { width: 32px; padding: 0; }
     .ptp-lb__stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 88px; container-type: size; }
-    .ptp-lb__img { --d: 0; max-width: calc(100% - 8px); max-height: calc(100% - 8px); border-radius: 0; outline: 1px solid ${C.accent}; outline-offset: 3px;
+    .ptp-lb__img { --d: 0; max-width: calc(100% - 8px); max-height: calc(100% - 8px); border-radius: 0; outline: 1px solid ${C.accent}; outline-offset: 0;
       opacity: 0; transform: translateX(calc(var(--d) * 32px)); transition: opacity .16s ease, transform .16s ease; }
     .ptp-lb__img.is-fit { width: min(calc(100cqw - 8px), calc((100cqh - 8px) * var(--ar))); height: auto; max-width: none; max-height: none; }
     .ptp-lb__img.is-in { opacity: 1; transform: none; transition: opacity .32s ease, transform .32s cubic-bezier(.2, .7, .2, 1); }
@@ -1290,10 +1290,10 @@
     .ptp-lb.is-single :is(.ptp-lb__nav, .ptp-lb__strip, .ptp-lb__dots) { display: none; }
     .ptp-lb__strip { display: flex; justify-content: safe center; align-items: center; gap: 12px; padding: 18px 24px 16px; overflow-x: auto; }
     .ptp-lb__strip > button { flex: none; height: 64px; width: auto; aspect-ratio: var(--ar, 16 / 9); margin: 0; padding: 0; border: 0 !important; border-radius: 0 !important;
-      background: #111 !important; box-shadow: none !important; outline: 1px solid color-mix(in srgb, var(--accent, #c8a96a) 35%, transparent); outline-offset: 2px;
+      background: #111 !important; box-shadow: none !important; outline: 1px solid color-mix(in srgb, var(--accent, #c8a96a) 35%, transparent); outline-offset: 0;
       cursor: pointer; transition: outline-color .2s; animation: none !important; }
     .ptp-lb__strip > button:hover { outline-color: color-mix(in srgb, var(--accent, #c8a96a) 75%, transparent); }
-    .ptp-lb__strip > button.is-on { outline: 2px solid ${C.accent}; outline-offset: 2px; }
+    .ptp-lb__strip > button.is-on { outline: 2px solid ${C.accent}; outline-offset: 0; }
     .ptp-lb__strip img { display: block; width: 100%; height: 100%; object-fit: fill; filter: none !important; }
     .ptp-lb__dots { display: flex; justify-content: center; gap: 7px; padding: 20px; }
     .ptp-lb__dots > button { width: 7px; height: 7px; margin: 0; padding: 0; border: 0 !important; border-radius: 4px !important; background: #3a3a3a !important; cursor: pointer;
