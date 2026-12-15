@@ -20,7 +20,7 @@
 :root {
   /* — Version — the suite reads this to tell you what changed after an update */
   --noir-theme-version: "1.0";
-  --noir-theme-stamp: "2026-12-15 48";   /* Changes with every edit */
+  --noir-theme-stamp: "2026-12-15 51";   /* Changes with every edit */
 
   /* — Colours — */
   /* Background level "Black" */
@@ -1774,6 +1774,7 @@ blockquote blockquote { background: rgba(255, 255, 255, 0.02); }
 .forum-post__body .bbcode__image,
 .movie-page__torrent__panel .bbcode__image,
 .table .bbcode__image { max-width: 100%; height: auto; }
+.movie-page__torrent__panel .bbcode__image { border-radius: 0; }
 .bbcode-table-guard { display: table; width: 100%; table-layout: fixed; }
 .bbcode-text-preview { padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); }
 .bbcode-size-1 { font-size: 0.75em; } .bbcode-size-2 { font-size: 0.9em; }
@@ -1796,19 +1797,18 @@ code { padding: 1px 5px; border-radius: var(--radius); background: var(--field);
 pre code { padding: 0; background: none; }
 
 /* Spoilers & hidden blocks */
-/* Inline spoilers: a soft blurred block, so it's clear something is hidden there */
-:is(span, a).spoiler:not(.spoiler-show) {
+/* Inline spoilers: a redacted bar. PTP adds .spoiler-show on hover, so the box is the same size in both states */
+:is(span, a).spoiler {
   padding: 0 3px;
   border-radius: 4px;
-  background: color-mix(in srgb, var(--text) 8%, transparent) !important;
-  color: var(--text) !important;
   text-decoration: none !important;
-  filter: blur(4.5px);
-  cursor: help;
-  transition: filter var(--ease), background-color var(--ease);
+  -webkit-box-decoration-break: clone;
+          box-decoration-break: clone;
+  transition: color var(--ease), background-color var(--ease);
 }
-:is(span, a).spoiler:not(.spoiler-show) :is(a, img) { color: inherit !important; visibility: visible !important; }
-:is(span, a).spoiler:hover, .spoiler-show { filter: none; background: transparent !important; color: inherit !important; }
+:is(span, a).spoiler:not(.spoiler-show, :hover) { background: #2a2927 !important; color: transparent !important; cursor: help; }
+:is(span, a).spoiler:not(.spoiler-show, :hover) :is(a, img) { color: transparent !important; visibility: hidden !important; }
+:is(span, a).spoiler:is(:hover, .spoiler-show), .spoiler-show { background: color-mix(in srgb, var(--text) 6%, transparent) !important; color: inherit !important; }
 a.spoiler:hover { color: var(--link) !important; }
 /* Hidden blocks: PTP's "Show" link becomes a small button with an eye, so it reads as a spoiler */
 a[onclick*="BBCode.spoiler"] {
